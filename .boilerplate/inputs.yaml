@@ -6,137 +6,289 @@
 #       WebSite: https://cloudops.works
 #     Distributed Under Apache v2.0 License
 #
-# Per-deployment configuration loaded by terragrunt.hcl as local.local_vars.
-#
-# Only module-specific variables are listed here. The following are supplied
-# automatically by the Terragrunt hierarchy and MUST NOT be added:
-#   - is_hub     → injected by the boilerplate/template engine
-#   - spoke_def  → sourced from spoke-inputs.yaml
-#   - org        → sourced from env-inputs.yaml
-#   - extra_tags → built from merged tag files
+
+## Module inputs
+# This file supplies the unit-specific values used by terragrunt.hcl.
+# Terragrunt injects is_hub, org, spoke_def and extra_tags separately.
+# Uncomment only the settings you need.
+# Keep Atlas credentials out of this file. The generated Atlas provider reads the AWS Secrets Manager configuration
+# from mongodb_atlas.secrets in global-inputs.yaml and uses the ambient AWS credentials to access it.
+# Optional Key Vault encryption requires a resource group the Azure provider can access. The Key Vault region defaults to eastus.
 #
 
-# (Optional) Prefix prepended to the auto-generated project name when `name` is not set.
+## Per-deployment configuration loaded by terragrunt.hcl as local.local_vars.
+#
+
+## Only module-specific variables are listed here. The following are supplied
+# automatically by the Terragrunt hierarchy and MUST NOT be added:
+# * is_hub     → injected by the boilerplate/template engine
+# * spoke_def  → sourced from spoke-inputs.yaml
+# * org        → sourced from env-inputs.yaml
+# * extra_tags → built from merged tag files
+#
+
+## (Optional) Prefix prepended to the auto-generated project name when `name` is not set.
 # The auto-generated name follows the pattern: <org_unit>-<env_name>-<env_type>[-<region_short>]
 # Default: ""
+#
 name_prefix: ""
 
-# (Optional) Explicit name for the MongoDB Atlas project.
+## (Optional) Explicit name for the MongoDB Atlas project.
 # When set, this value overrides name_prefix and the auto-generated name entirely.
 # Default: ""
+#
 name: ""
 
-# (Optional) Name of the MongoDB Atlas organization.
-# Used to look up the organization ID when organization_id is not provided.
+## (Optional) Name of the MongoDB Atlas organization.
+# Provide either organization_id or organization_name. organization_id takes precedence.
 # Default: ""
+#
 organization_name: ""
 
-# (Optional) Direct MongoDB Atlas organization ID.
+## (Optional) Direct MongoDB Atlas organization ID.
 # Takes precedence over organization_name lookup.
 # Example: "64abc1234def567890abcdef"
 # Default: ""
+#
 organization_id: ""
 
-# (Optional) Azure region where Key Vault resources are deployed.
-# Required when settings.encryption_at_rest.enabled is true.
+## (Optional) Azure region where Key Vault resources are deployed.
 # The input region string is mapped to a short code for resource naming
 # (e.g., "eastus2" → "eus2", "westeurope" is not in the map and produces "").
 # Valid examples: "eastus", "eastus2", "westus", "westus2", "westus3",
-#   "northcentralus", "southcentralus", "centralus", "westcentralus",
-#   "canadacentral", "canadaeast", "brazilsouth", "brazilsoutheast",
-#   "uksouth", "ukwest", "francecentral", "francesouth",
-#   "germanywestcentral", "germanynorth", "switzerlandnorth", "switzerlandwest",
-#   "norwayeast", "norwaywest", "swedencentral", "polandcentral",
-#   "japaneast", "japanwest", "australiaeast", "australiasoutheast",
-#   "australiacentral", "australiacentral2", "southeastasia", "eastasia",
-#   "centralindia", "southindia", "koreacentral", "koreasouth", "uaenorth", "uaecentral"
+# "northcentralus", "southcentralus", "centralus", "westcentralus",
+# "canadacentral", "canadaeast", "brazilsouth", "brazilsoutheast",
+# "uksouth", "ukwest", "francecentral", "francesouth",
+# "germanywestcentral", "germanynorth", "switzerlandnorth", "switzerlandwest",
+# "norwayeast", "norwaywest", "swedencentral", "polandcentral",
+# "japaneast", "japanwest", "australiaeast", "australiasoutheast",
+# "australiacentral", "australiacentral2", "southeastasia", "eastasia",
+# "centralindia", "southindia", "koreacentral", "koreasouth", "uaenorth", "uaecentral"
 # Default: "" (eastus is used as fallback when encryption is enabled)
+#
 region: ""
 
-# (Optional) When true, generates OpenTofu import blocks for existing Atlas resources.
+## (Optional) When true, generates OpenTofu import blocks for existing Atlas resources.
 # Useful for importing pre-existing Atlas projects into Terraform state without recreation.
 # Default: false
+#
 generate_import: false
 
-# (Optional) Module settings controlling Atlas project features and Azure KMS integration.
+## (Optional) Module settings controlling Atlas project features and Azure KMS integration.
 # All sub-keys are optional unless noted as (Required).
+#
 settings:
-  # (Optional) Apply Atlas default alert configurations to the project. Default: true
+  ## (Optional) Apply Atlas default alert configurations to the project. Omission leaves this setting to Atlas (module default: null).
+  #
   default_alerts_settings: true
 
-  # (Optional) Enable collection of database-specific statistics. Default: true
+  ## (Optional) Enable collection of database-specific statistics. Omission leaves this setting to Atlas (module default: null).
+  #
   collect_database_specifics_statistics_enabled: true
 
-  # (Optional) Enable the Atlas Data Explorer UI for browsing collections. Default: true
+  ## (Optional) Enable the Atlas Data Explorer UI for browsing collections. Omission leaves this setting to Atlas (module default: null).
+  #
   data_explorer_enabled: true
 
-  # (Optional) Enable extended storage sizes for cluster tiers. Default: false
+  ## (Optional) Enable extended storage sizes for cluster tiers. Omission leaves this setting to Atlas (module default: null).
+  #
   extended_storage_sizes_enabled: false
 
-  # (Optional) Enable the Atlas Performance Advisor for query optimization suggestions. Default: true
+  ## (Optional) Enable the Atlas Performance Advisor for query optimization suggestions. Omission leaves this setting to Atlas (module default: null).
+  #
   performance_advisor_enabled: true
 
-  # (Optional) Enable the Atlas Schema Advisor for schema improvement recommendations. Default: true
+  ## (Optional) Enable the Atlas Schema Advisor for schema improvement recommendations. Omission leaves this setting to Atlas (module default: null).
+  #
   schema_advisor_enabled: true
 
-  # (Optional) Backup compliance policy settings.
+  ## (Optional) Backup compliance policy settings.
   # See https://github.com/cloudopsworks/terraform-module-mongoatlas-project for full schema.
-  # backup_compliance: {}
+  #
+  # backup_compliance:
+    # enabled: false                       # (Optional) Enforce backup compliance policy. Default: false.
+    # authorized_user:
+      # email: ""                          # (Required when enabled) Authorised user email address.
+      # first_name: ""                     # (Required when enabled) Authorised user first name.
+      # last_name: ""                      # (Required when enabled) Authorised user last name.
+    # copy_protection_enabled: false       # (Optional) Prevent backup copy deletion. Default: false.
+    # pit_enabled: false                   # (Optional) Enable Point-in-Time recovery. Default: false.
+    # encryption_at_rest_enabled: false    # (Optional) Require all backups to be encrypted. Default: false.
+    # restore_window_days: 7               # (Optional) Restore window in days. Default: 7.
+    # hourly:
+      # interval: 6                        # (Optional) Snapshot every N hours (1,2,4,6,8,12). Default: 1.
+      # retention_unit: "days"             # (Optional) Retention unit. Values: "days". Default: "days".
+      # retention_value: 2                 # (Optional) Number of units to retain. Default: 1.
+    # daily:
+      # interval: 1                        # (Optional) Must be 1. Default: 1.
+      # retention_unit: "days"             # (Optional) Retention unit. Values: "days". Default: "days".
+      # retention_value: 7                 # (Optional) Number of units to retain. Default: 7.
+    # weekly:
+      # interval: 6                        # (Optional) Day of week (1=Sunday … 7=Saturday). Default: 1.
+      # retention_unit: "weeks"            # (Optional) Retention unit. Values: "weeks". Default: "weeks".
+      # retention_value: 4                 # (Optional) Number of units to retain. Default: 4.
+    # monthly:
+      # interval: 28                       # (Optional) Day of month (1–28). Default: 1.
+      # retention_unit: "months"           # (Optional) Retention unit. Values: "months". Default: "months".
+      # retention_value: 12                # (Optional) Number of units to retain. Default: 12.
+    # yearly:
+      # interval: 1                        # (Optional) Month of year (1–12). Default: 1.
+      # retention_unit: "years"            # (Optional) Retention unit. Values: "years". Default: "years".
+      # retention_value: 2                 # (Optional) Number of units to retain. Default: 2.
+    # on_demand:
+      # interval: 0                        # (Optional) Must be 0. Default: 1.
+      # retention_unit: "days"             # (Optional) Retention unit. Values: "days". Default: "days".
+      # retention_value: 7                 # (Optional) Number of units to retain. Default: 7.
 
-  # (Optional) Maintenance window configuration (day of week, hour of day, auto-defer).
+  ## (Optional) Maintenance window configuration (day of week, hour of day, auto-defer).
   # See https://github.com/cloudopsworks/terraform-module-mongoatlas-project for full schema.
-  # maintenance: {}
+  #
+  # maintenance:
+    # enabled: false                       # (Optional) Enable a scheduled maintenance window. Default: false.
+    # day_of_week: 1                       # (Optional) Day of week (1=Sunday … 7=Saturday). Default: 1.
+    # hour_of_day: 0                       # (Optional) Hour in UTC (0–23). Default: 0.
+    # defer: null                          # (Optional) Defer the next maintenance occurrence. Default: null.
+    # auto_defer: null                     # (Optional) Automatically defer maintenance. Default: null.
+    # auto_defer_once_enabled: null        # (Optional) Auto-defer once. Default: null.
 
-  # (Optional) IP access list configuration (CIDR blocks or AWS security groups).
+  ## (Optional) IP access list configuration (CIDR blocks or AWS security groups).
   # See https://github.com/cloudopsworks/terraform-module-mongoatlas-project for full schema.
-  # access_list: {}
+  #
+  # access_list:
+    # office:
+      # cidr_block: "203.0.113.0/24"    # (Optional) CIDR block. Conflicts with ip_address and aws_security_group.
+      # comment: "Office network"       # (Optional) Human-readable label for this entry.
+    # bastion:
+      # ip_address: "198.51.100.5"      # (Optional) Single IP address. Conflicts with cidr_block and aws_security_group.
+      # comment: "Bastion host"
+    # app_sg:
+      # aws_security_group: "sg-0abc123def456" # (Optional) AWS SG ID. Conflicts with ip_address and cidr_block.
+      # comment: "Application security group"
 
-  # (Optional) Alert configurations list (metric thresholds, notification channels, etc.).
+  ## (Optional) Alert configurations list (metric thresholds, notification channels, etc.).
   # See https://github.com/cloudopsworks/terraform-module-mongoatlas-project for full schema.
-  # alerts: []
+  #
+  # alerts:
+    # - event_type: "REPLICATION_OPLOG_WINDOW_RUNNING_OUT"  # (Required) Atlas event type identifier.
+      # enabled: true                                        # (Optional) Enable this alert. Default: true.
+      # notifications:
+        # - type_name: "GROUP"                              # (Required) Notification target type.
+  #
+  ## Values: EMAIL, SMS, GROUP, ORG, TEAM, SLACK,
+  # DATADOG, OPS_GENIE, VICTOR_OPS,
+  # WEBHOOK, MICROSOFT_TEAMS, PAGER_DUTY.
+  #
+          # roles: ["GROUP_OWNER"]                          # (Optional) Project roles to notify.
+          # interval_min: 60                                # (Optional) Re-notification interval (minutes).
+          # delay_min: 0                                    # (Optional) Delay before first notification (minutes).
+          # email_enabled: true                             # (Optional) Send email. Required for PROJECT_OWNER type.
+  #
+  ## Slack-specific:
+  #
+          # api_token: ""                                 # (Optional) Slack API token. Required for SLACK type.
+          # channel_name: ""                              # (Optional) Slack channel. Required for SLACK type.
+  #
+  ## Datadog-specific:
+  #
+          # datadog_api_key: ""                           # (Optional) Datadog API key. Required for DATADOG type.
+          # datadog_region: "US"                          # (Optional) Values: "US", "EU". Required for DATADOG type.
+  #
+  ## PagerDuty-specific:
+  #
+          # service_key: ""                               # (Optional) Service key. Required for PAGER_DUTY type.
+  #
+  ## OpsGenie-specific:
+  #
+          # ops_genie_api_key: ""                         # (Optional) API key. Required for OPS_GENIE type.
+          # ops_genie_region: "US"                        # (Optional) Values: "US", "EU".
+  #
+  ## VictorOps-specific:
+  #
+          # victor_ops_api_key: ""                        # (Optional) API key. Required for VICTOR_OPS type.
+          # victor_ops_routing_key: ""                    # (Optional) Routing key.
+  #
+  ## Webhook-specific:
+  #
+          # webhook_url: ""                               # (Optional) Webhook URL. Required for WEBHOOK type.
+          # webhook_secret: ""                            # (Optional) HMAC secret. Required for WEBHOOK type.
+  #
+  ## Microsoft Teams-specific:
+  #
+          # microsoft_teams_webhook_url: ""               # (Optional) Webhook URL. Required for MICROSOFT_TEAMS type.
+      # threshold_config:
+        # operator: "LESS_THAN"                            # (Optional) Values: GREATER_THAN, LESS_THAN.
+        # threshold: 1                                     # (Optional) Numeric threshold value.
+        # units: "HOURS"                                   # (Optional) Threshold units (e.g. HOURS, DAYS, MEGABYTES).
+      # metric_threshold_config:                         # Use instead of threshold_config for metric-based alerts.
+        # metric_name: ""                                # (Optional) Atlas metric name.
+        # operator: "GREATER_THAN"                       # (Optional) Values: GREATER_THAN, LESS_THAN.
+        # threshold: 0                                   # (Optional) Numeric threshold.
+        # units: ""                                      # (Optional) Metric units.
+        # mode: "AVERAGE"                                # (Optional) Values: AVERAGE, TOTAL, MAXIMUM, MINIMUM.
+      # matchers:
+        # - field_name: "TYPE_NAME"                      # (Optional) Values: TYPE_NAME, HOSTNAME, PORT,
+  #
+  ## #   HOSTNAME_AND_PORT, REPLICA_SET_NAME,
+  # #   SHARD_NAME, CLUSTER_NAME.
+  #
+          # operator: "EQUALS"                           # (Optional) Values: EQUALS, NOT_EQUALS, CONTAINS,
+  #
+  ## #   NOT_CONTAINS, STARTS_WITH, ENDS_WITH, REGEX.
+  #
+          # value: ""                                    # (Optional) Value to match.
 
-  # (Optional) Azure Key Vault encryption at rest configuration.
+  ## (Optional) Azure Key Vault encryption at rest configuration.
+  #
   encryption_at_rest:
-    # (Optional) Enable Azure Key Vault encryption at rest for all Atlas cluster data. Default: false
+    ## (Optional) Enable Azure Key Vault encryption at rest for all Atlas cluster data. Default: false
+    #
     enabled: false
 
-    # (Required when enabled=true) Azure resource group name that will contain the Key Vault.
+    ## (Required when enabled=true) Azure resource group name that will contain the Key Vault.
     # The Terraform operator identity must have permission to create resources in this group.
     # Example: "rg-mongodb-encryption"
+    #
     resource_group_name: ""
 
-    # (Optional) Azure Key Vault name. Maximum 24 characters.
+    ## (Optional) Azure Key Vault name. Maximum 24 characters.
     # When empty, auto-generated as "mdbatlas-<system_name_short>-kv".
     # Must be globally unique within Azure. Default: ""
+    #
     key_vault_name: ""
 
-    # (Optional) Azure cloud environment for the Atlas encryption-at-rest integration.
+    ## (Optional) Azure cloud environment for the Atlas encryption-at-rest integration.
     # The module passes this value directly to the Atlas API (uppercase).
     # Valid values: "AZURE" | "AZURE_CHINA" | "AZURE_GERMANY" | "AZURE_US_GOVERNMENT"
     # Default: "AZURE"
+    #
     azure_environment: "AZURE"
 
-    # (Optional) Number of days the Key Vault and its objects are retained after soft-deletion.
+    ## (Optional) Number of days the Key Vault and its objects are retained after soft-deletion.
     # Range: 7–90. Default: 7
+    #
     soft_delete_retention_days: 7
 
-    # (Optional) Enable purge protection on the Key Vault.
+    ## (Optional) Enable purge protection on the Key Vault.
     # WARNING: Once enabled, purge protection cannot be disabled for the soft_delete_retention_days period.
     # Strongly recommended for production to prevent accidental permanent deletion. Default: true
+    #
     purge_protection_enabled: true
 
-    # (Optional) Key Vault key type used for Atlas encryption.
+    ## (Optional) Key Vault key type used for Atlas encryption.
     # Valid values: "RSA" | "EC"
     # Default: "RSA"
+    #
     key_type: "RSA"
 
-    # (Optional) RSA key size in bits. Ignored when key_type is "EC".
+    ## (Optional) RSA key size in bits. Ignored when key_type is "EC".
     # Valid values: 2048 | 3072 | 4096
     # Default: 2048
+    #
     key_size: 2048
 
-    # (Optional) Allowed cryptographic operations for the Key Vault key.
+    ## (Optional) Allowed cryptographic operations for the Key Vault key.
     # Default: ["decrypt", "encrypt", "sign", "unwrapKey", "verify", "wrapKey"]
+    #
     key_opts:
       - decrypt
       - encrypt
