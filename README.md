@@ -502,7 +502,7 @@ Use `project_id` for downstream Atlas modules. With encryption at rest enabled, 
 
 | Name | Source | Version |
 | ---- | ------ | ------- |
-| <a name="module_project"></a> [project](#module\_project) | git::https://github.com/cloudopsworks/terraform-module-mongoatlas-project.git | v1.0.6 |
+| <a name="module_project"></a> [project](#module\_project) | git::https://github.com/cloudopsworks/terraform-module-mongoatlas-project.git | v1.0.7 |
 | <a name="module_tags"></a> [tags](#module\_tags) | cloudopsworks/tags/local | 1.0.10 |
 
 ## Resources
